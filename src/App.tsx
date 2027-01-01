@@ -12,6 +12,8 @@ import BiometricAttendance from "./pages/BiometricAttendance";
 import Messaging from "./pages/Messaging";
 import Reports from "./pages/Reports";
 import Students from "./pages/Students";
+import StudentDetails from "./pages/StudentDetails";
+import Holidays from "./pages/Holidays";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import StudentAttendance from "./pages/StudentAttendance"; 
@@ -47,7 +49,9 @@ const App = () => (
             <Route path="biometric" element={<BiometricAttendance />} />
             <Route path="messaging" element={<Messaging />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="holidays" element={<Holidays />} />
             <Route path="students" element={<Students />} />
+            <Route path="students/:rollNo" element={<StudentDetails />} />
             <Route path="settings" element={<Settings />} />
           </Route>
 

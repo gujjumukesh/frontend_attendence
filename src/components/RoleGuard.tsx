@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Navigate } from "react-router-dom";
+import { getAuthSession } from "@/lib/auth";
 
 interface RoleGuardProps {
   children: React.ReactNode;
@@ -7,13 +7,8 @@ interface RoleGuardProps {
 }
 
 const RoleGuard = ({ children, requiredRole }: RoleGuardProps) => {
-  const [loading] = useState(false);
-  // Use localStorage auth from custom RPC login (authenticate_user_final)
-  const authData = localStorage.getItem("bioattend-auth");
-  const auth = authData ? JSON.parse(authData) : null;
+  const auth = getAuthSession();
   const role: string | null = auth?.role ? String(auth.role).toLowerCase() : null;
-
-  if (loading) return <div>Loading...</div>;
 
   if (!role) return <Navigate to="/login" replace />;
 

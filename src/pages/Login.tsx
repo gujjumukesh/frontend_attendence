@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { setAuthSession } from "@/lib/auth";
 
 const Login = () => {
   const [college, setCollege] = useState(""); // College Name
@@ -16,13 +17,25 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
 
+    const trimmedCollege = college.trim();
+    const trimmedUsername = username.trim();
+
+    if (!trimmedCollege || !trimmedUsername || !password) {
+      toast({
+        title: "Missing Fields",
+        description: "Please enter college name, ID, and password.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       // 1. Call the Unified RPC function
-      // This function checks the admin_login (and soon student if added to v2)
       const { data, error } = await supabase.rpc('authenticate_user_v2', {
-        p_userid: username, 
+        p_userid: trimmedUsername,
         p_password: password,
-        p_college: college
+        p_college: trimmedCollege
       });
 
       if (error) {
@@ -34,17 +47,14 @@ const Login = () => {
       const result = data && data.length > 0 ? data[0] : null;
 
       if (result && result.auth_success) {
-        // 3. Prepare the authentication data for storage
-        const authData = { 
+        // 3. Save authentication session
+        setAuthSession({
           isAuthenticated: true,
-          userId: username, // The Roll No or Admin ID string
+          userId: trimmedUsername,
           name: result.user_name,
-          role: result.user_role,     // 'admin' or 'student'
-          college: college            // College name
-        };
-
-        // 4. Save to localStorage so other pages can verify identity
-        localStorage.setItem("bioattend-auth", JSON.stringify(authData));
+          role: result.user_role,
+          college: trimmedCollege
+        });
 
         toast({
           title: "Login Successful",
@@ -64,7 +74,7 @@ const Login = () => {
         // Invalid credentials
         toast({
           title: "Login Failed",
-          description: "Invalid ID or Password. Students: Password is Name+RollNo.",
+          description: "Invalid college, ID, or password. Please check your credentials and try again.",
           variant: "destructive",
         });
       }
@@ -164,7 +174,7 @@ const Login = () => {
         
         <div className="mt-8 pt-6 border-t border-gray-50 text-center">
           <p className="text-xs text-gray-400">
-            For students: Password is usually <span className="font-medium">NameRollNo</span>
+            Contact your college administrator if you need help signing in.
           </p>
         </div>
       </motion.div>

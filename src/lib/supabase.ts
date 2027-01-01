@@ -1,6 +1,12 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = 'https://oxdgeznwvgjxdlougzqg.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94ZGdlem53dmdqeGRsb3VnenFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3OTEwODAsImV4cCI6MjA3OTM2NzA4MH0.h60-BxCN91uVxx1yuAHKblXgSc4I-dPviMQQie0McoQ';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    "Missing Supabase configuration. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in attendence_sms/frontend/.env."
+  );
+}
 
 export const supabase = createClient(supabaseUrl, supabaseKey);

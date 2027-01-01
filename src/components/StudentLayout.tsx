@@ -3,16 +3,18 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+import { clearAuthSession, getAuthSession } from "@/lib/auth";
+
 const StudentLayout = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const authData = localStorage.getItem("bioattend-auth");
-  const auth = authData ? JSON.parse(authData) : null;
+  const auth = getAuthSession();
   const name: string | null = auth?.name ?? null;
+  const college: string | null = auth?.college ?? null;
 
   const handleLogout = () => {
-    localStorage.removeItem("bioattend-auth");
+    clearAuthSession();
     toast({
       title: "Logged out",
       description: "You have been successfully logged out",
@@ -27,7 +29,7 @@ const StudentLayout = () => {
           <div>
             <div className="text-lg font-bold text-[#1d1d1f]">BioAttend</div>
             <div className="text-sm text-gray-500">
-              Student Portal{name ? ` • ${name}` : ""}
+              Student Portal{name ? ` • ${name}` : ""}{college ? ` (${college})` : ""}
             </div>
           </div>
           <button
